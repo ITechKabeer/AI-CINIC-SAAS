@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - MediAI Pro</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-body">
+    <!-- Mobile Menu Toggle -->
+    <button class="menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>MediAI Pro</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">SJ</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Dr. Sarah Johnson</div>
+                        <div class="user-role">Cardiologist</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <div class="menu-item active" onclick="showSection('appointments')">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Appointments</span>
+                    <span class="badge" id="appointmentCount">5</span>
+                </div>
+                <div class="menu-item" onclick="showSection('patients')">
+                    <i class="fas fa-procedures"></i>
+                    <span>My Patients</span>
+                </div>
+                <div class="menu-item" onclick="showSection('diagnosis')">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Diagnosis</span>
+                </div>
+                <div class="menu-item" onclick="showSection('prescriptions')">
+                    <i class="fas fa-file-prescription"></i>
+                    <span>Prescriptions</span>
+                </div>
+                <div class="menu-item" onclick="showSection('history')">
+                    <i class="fas fa-history"></i>
+                    <span>Medical History</span>
+                </div>
+                <div class="menu-item" onclick="showSection('analytics')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>My Analytics</span>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 id="pageTitle">Today's Appointments</h1>
+                    <p id="currentDate">Loading date...</p>
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationCount">2</span>
+                    </button>
+                    <div class="date-display" id="timeDisplay">--:--</div>
+                </div>
+            </div>
+            
+            <!-- Appointments Section -->
+            <div id="appointmentsSection" class="dashboard-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Today's Appointments</div>
+                            <div class="stat-value" id="todayCount">12</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-check-circle"></i>
+                                <span>4 completed</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-procedures"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total Patients</div>
+                            <div class="stat-value" id="patientCount">156</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>8 new this month</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Waiting Patients</div>
+                            <div class="stat-value" id="waitingCount">3</div>
+                            <div class="stat-change negative">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>Need attention</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Avg. Rating</div>
+                            <div class="stat-value" id="ratingCount">4.9</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>Excellent</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <!-- Today's Appointments -->
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-header">
+                            <h3 class="card-title">Today's Schedule</h3>
+                            <div class="btn-group">
+                                <button class="btn btn-outline btn-sm" onclick="filterAppointments('all')">All</button>
+                                <button class="btn btn-outline btn-sm" onclick="filterAppointments('pending')">Pending</button>
+                                <button class="btn btn-outline btn-sm" onclick="filterAppointments('completed')">Completed</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Patient</th>
+                                            <th>Age/Sex</th>
+                                            <th>Type</th>
+                                            <th>Symptoms</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="appointmentsTable">
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Quick Actions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex flex-column gap-2">
+                                <button class="btn btn-primary" onclick="showSection('diagnosis')">
+                                    <i class="fas fa-brain"></i>
+                                    AI Symptom Checker
+                                </button>
+                                <button class="btn btn-outline" onclick="openModal('newPrescriptionModal')">
+                                    <i class="fas fa-file-prescription"></i>
+                                    New Prescription
+                                </button>
+                                <button class="btn btn-outline" onclick="openModal('addAppointmentModal')">
+                                    <i class="fas fa-calendar-plus"></i>
+                                    Add Appointment
+                                </button>
+                                <button class="btn btn-outline" onclick="showSection('patients')">
+                                    <i class="fas fa-procedures"></i>
+                                    View All Patients
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Diagnosis Section -->
+            <div id="diagnosisSection" class="dashboard-section d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-brain" style="color: var(--primary-color);"></i>
+                            AI Smart Diagnosis Assistant
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="aiDiagnosisForm">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Patient Name</label>
+                                    <input type="text" class="form-input" id="diagnosisPatientName" placeholder="Enter patient name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Age</label>
+                                    <input type="number" class="form-input" id="diagnosisAge" placeholder="Age" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Gender</label>
+                                    <select class="form-select" id="diagnosisGender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Symptoms (Select all that apply)</label>
+                                <div class="symptoms-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem;">
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="fever"> Fever
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="headache"> Headache
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="cough"> Cough
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="fatigue"> Fatigue
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="nausea"> Nausea
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="chest_pain"> Chest Pain
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="shortness_breath"> Shortness of Breath
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="dizziness"> Dizziness
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="abdominal_pain"> Abdominal Pain
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="joint_pain"> Joint Pain
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="sore_throat"> Sore Throat
+                                    </label>
+                                    <label class="checkbox-label" style="background: var(--gray-100); padding: 0.75rem; border-radius: var(--radius-md);">
+                                        <input type="checkbox" name="symptoms" value="runny_nose"> Runny Nose
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Medical History</label>
+                                <textarea class="form-textarea" id="medicalHistory" placeholder="Enter any relevant medical history, chronic conditions, allergies..." rows="3"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Additional Notes</label>
+                                <textarea class="form-textarea" id="additionalNotes" placeholder="Any other observations or notes..." rows="2"></textarea>
+                            </div>
+                            
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-magic"></i>
+                                    Analyze with AI
+                                </button>
+                                <button type="button" class="btn btn-outline" onclick="clearDiagnosisForm()">
+                                    <i class="fas fa-redo"></i>
+                                    Clear
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <!-- AI Results -->
+                        <div id="aiResults" class="ai-diagnosis-box d-none">
+                            <div class="ai-header">
+                                <div class="ai-icon">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div>
+                                    <div class="ai-title">AI Analysis Results</div>
+                                    <div style="font-size: 0.875rem; color: var(--gray-500);">Powered by Advanced Machine Learning</div>
+                                </div>
+                            </div>
+                            
+                            <div id="aiLoading" class="ai-loading d-none">
+                                <div class="spinner"></div>
+                                <span>Analyzing symptoms and medical history...</span>
+                            </div>
+                            
+                            <div id="aiContent" class="ai-content">
+                                <div class="form-grid">
+                                    <div>
+                                        <h4 style="margin-bottom: 1rem; color: var(--primary-color);">
+                                            <i class="fas fa-stethoscope"></i> Possible Conditions
+                                        </h4>
+                                        <div id="possibleConditions" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                            <!-- Populated by JS -->
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <h4 style="margin-bottom: 1rem; color: var(--warning-color);">
+                                            <i class="fas fa-exclamation-triangle"></i> Risk Level
+                                        </h4>
+                                        <div id="riskLevel" class="status-badge warning" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                                            Medium
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-top: 1.5rem;">
+                                    <h4 style="margin-bottom: 1rem; color: var(--info-color);">
+                                        <i class="fas fa-flask"></i> Suggested Tests
+                                    </h4>
+                                    <div id="suggestedTests" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                        <!-- Populated by JS -->
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-top: 1.5rem;">
+                                    <h4 style="margin-bottom: 1rem; color: var(--success-color);">
+                                        <i class="fas fa-clipboard-check"></i> Recommendations
+                                    </h4>
+                                    <div id="recommendations" style="background: rgba(16, 185, 129, 0.05); padding: 1rem; border-radius: var(--radius-md);">
+                                        <!-- Populated by JS -->
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                                    <button class="btn btn-primary" onclick="createPrescriptionFromAI()">
+                                        <i class="fas fa-file-prescription"></i>
+                                        Create Prescription
+                                    </button>
+                                    <button class="btn btn-outline" onclick="saveDiagnosisLog()">
+                                        <i class="fas fa-save"></i>
+                                        Save to Records
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Patients Section -->
+            <div id="patientsSection" class="dashboard-section d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">My Patients</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('addPatientModal')">
+                            <i class="fas fa-plus"></i> Add Patient
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Gender</th>
+                                        <th>Contact</th>
+                                        <th>Last Visit</th>
+                                        <th>Next Appointment</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="myPatientsTable">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Prescriptions Section -->
+            <div id="prescriptionsSection" class="dashboard-section d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Prescription History</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('newPrescriptionModal')">
+                            <i class="fas fa-plus"></i> New Prescription
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Date</th>
+                                        <th>Diagnosis</th>
+                                        <th>Medicines</th>
+                                        <th>Follow-up</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="prescriptionsTable">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </main>
+    </div>
+    
+    <!-- New Prescription Modal -->
+    <div id="newPrescriptionModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>Create New Prescription</h3>
+                <button class="modal-close" onclick="closeModal('newPrescriptionModal')">&times;</button>
+            </div>
+            <form id="prescriptionForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Patient Name</label>
+                        <input type="text" class="form-input" id="rxPatientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Patient Age</label>
+                        <input type="number" class="form-input" id="rxPatientAge" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Diagnosis</label>
+                    <textarea class="form-textarea" id="rxDiagnosis" placeholder="Enter diagnosis..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Medicines</label>
+                    <div id="medicinesList">
+                        <div class="medicine-item" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="text" class="form-input" placeholder="Medicine name" name="medicine_name[]">
+                            <input type="text" class="form-input" placeholder="Dosage" name="medicine_dosage[]">
+                            <input type="text" class="form-input" placeholder="Frequency" name="medicine_frequency[]">
+                            <button type="button" class="btn btn-outline btn-icon" onclick="removeMedicine(this)"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm mt-2" onclick="addMedicine()">
+                        <i class="fas fa-plus"></i> Add Medicine
+                    </button>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Dosage Instructions</label>
+                        <textarea class="form-textarea" id="rxDosageInstructions" placeholder="e.g., Take after meals"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Additional Notes</label>
+                        <textarea class="form-textarea" id="rxNotes" placeholder="Any additional advice..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Follow-up Date</label>
+                    <input type="date" class="form-input" id="rxFollowUp">
+                </div>
+                
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-file-pdf"></i>
+                        Generate & Save Prescription
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal('newPrescriptionModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="../js/supabase.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/doctor.js"></script>
+</body>
+</html>

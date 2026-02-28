@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - MediAI Pro</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-left">
+                <div class="auth-brand">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>MediAI Pro</span>
+                </div>
+                <h1>Welcome Back!</h1>
+                <p>Sign in to access your clinic management dashboard</p>
+                
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="email">
+                            <i class="fas fa-envelope"></i>
+                            Email Address
+                        </label>
+                        <input type="email" id="email" name="email" placeholder="doctor@clinic.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fas fa-lock"></i>
+                            Password
+                        </label>
+                        <div class="password-input">
+                            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="remember">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-link">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">
+                        <span>Sign In</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                    
+                    <div class="divider">
+                        <span>OR</span>
+                    </div>
+                    
+                    <div class="demo-accounts">
+                        <p class="demo-title"><i class="fas fa-info-circle"></i> Demo Accounts:</p>
+                        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="fillDemo('admin')">
+                            <i class="fas fa-user-shield"></i> Admin
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="fillDemo('doctor')">
+                            <i class="fas fa-user-md"></i> Doctor
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="fillDemo('receptionist')">
+                            <i class="fas fa-user"></i> Receptionist
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="fillDemo('patient')">
+                            <i class="fas fa-procedures"></i> Patient
+                        </button>
+                    </div>
+                </form>
+                
+                <p class="auth-footer">
+                    Don't have an account? <a href="signup.html">Sign Up</a>
+                </p>
+            </div>
+            
+            <div class="auth-right">
+                <div class="auth-illustration">
+                    <div class="floating-elements">
+                        <div class="float-item float-1">
+                            <i class="fas fa-file-prescription"></i>
+                        </div>
+                        <div class="float-item float-2">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="float-item float-3">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div class="float-item float-4">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                    </div>
+                    <div class="main-icon">
+                        <i class="fas fa-hospital-alt"></i>
+                    </div>
+                    <h2>AI-Powered Healthcare</h2>
+                    <p>Manage your clinic with intelligent tools and smart diagnosis assistance</p>
+                    
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Smart Diagnosis AI</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Digital Prescriptions</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Patient Management</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Analytics Dashboard</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="loadingModal" class="modal">
+        <div class="modal-content text-center">
+            <div class="spinner"></div>
+            <p class="mt-2">Signing in...</p>
+        </div>
+    </div>
+    
+    <script src="../js/supabase.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        // Demo account credentials
+        const demoAccounts = {
+            admin: { email: 'admin@mediaipro.com', password: 'Admin123!' },
+            doctor: { email: 'doctor@mediaipro.com', password: 'Doctor123!' },
+            receptionist: { email: 'receptionist@mediaipro.com', password: 'Receptionist123!' },
+            patient: { email: 'patient@mediaipro.com', password: 'Patient123!' }
+        };
+        
+        function fillDemo(type) {
+            const account = demoAccounts[type];
+            if (account) {
+                document.getElementById('email').value = account.email;
+                document.getElementById('password').value = account.password;
+            }
+        }
+        
+        function togglePassword(fieldId) {
+            const input = document.getElementById(fieldId);
+            const button = input.nextElementSibling;
+            const icon = button.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receptionist Dashboard - MediAI Pro</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-body">
+    <button class="menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>MediAI Pro</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">ED</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Emily Davis</div>
+                        <div class="user-role">Receptionist</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <div class="menu-item active" onclick="showSection('appointments')">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Appointments</span>
+                    <span class="badge" id="appointmentCount">8</span>
+                </div>
+                <div class="menu-item" onclick="showSection('patients')">
+                    <i class="fas fa-procedures"></i>
+                    <span>Patients</span>
+                </div>
+                <div class="menu-item" onclick="showSection('doctors')">
+                    <i class="fas fa-user-md"></i>
+                    <span>Doctors</span>
+                </div>
+                <div class="menu-item" onclick="showSection('billing')">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Billing</span>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 id="pageTitle">Appointment Management</h1>
+                    <p id="currentDate">Loading date...</p>
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <div class="date-display" id="timeDisplay">--:--</div>
+                </div>
+            </div>
+            
+            <div id="appointmentsSection" class="dashboard-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Today's Appointments</div>
+                            <div class="stat-value" id="todayAppointments">24</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Pending</div>
+                            <div class="stat-value" id="pendingAppointments">8</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Completed</div>
+                            <div class="stat-value" id="completedAppointments">12</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <i class="fas fa-procedures"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total Patients</div>
+                            <div class="stat-value" id="totalPatients">1,234</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="card" style="grid-column: span 2;">
+                        <div class="card-header">
+                            <h3 class="card-title">All Appointments</h3>
+                            <button class="btn btn-primary btn-sm" onclick="openModal('addAppointmentModal')">
+                                <i class="fas fa-plus"></i> New Appointment
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Patient</th>
+                                            <th>Doctor</th>
+                                            <th>Date</th>
+                                            <th>Time</th>
+                                            <th>Type</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="appointmentsTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Quick Actions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex flex-column gap-2">
+                                <button class="btn btn-primary" onclick="openModal('addAppointmentModal')">
+                                    <i class="fas fa-calendar-plus"></i> Book Appointment
+                                </button>
+                                <button class="btn btn-outline" onclick="openModal('addPatientModal')">
+                                    <i class="fas fa-user-plus"></i> Register Patient
+                                </button>
+                                <button class="btn btn-outline" onclick="showSection('billing')">
+                                    <i class="fas fa-file-invoice"></i> Create Invoice
+                                </button>
+                                <button class="btn btn-outline" onclick="showSection('doctors')">
+                                    <i class="fas fa-user-md"></i> View Doctors
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="patientsSection" class="dashboard-section d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">All Patients</h3>
+                        <button class="btn btn-primary" onclick="openModal('addPatientModal')">
+                            <i class="fas fa-plus"></i> Register New Patient
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Contact</th>
+                                        <th>Last Visit</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patientsTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="doctorsSection" class="dashboard-section d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Doctors Schedule</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Doctor</th>
+                                        <th>Specialization</th>
+                                        <th>Today's Appointments</th>
+                                        <th>Availability</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="doctorsTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="billingSection" class="dashboard-section d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Billing & Invoices</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('createInvoiceModal')">
+                            <i class="fas fa-plus"></i> Create Invoice
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice #</th>
+                                        <th>Patient</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoicesTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="../js/supabase.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/receptionist.js"></script>
+</body>
+</html>

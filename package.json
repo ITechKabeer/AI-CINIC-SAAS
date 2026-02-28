@@ -1,0 +1,31 @@
+{
+  "name": "ai-clinic-saas",
+  "version": "1.0.0",
+  "description": "AI Clinic Management & Smart Diagnosis SaaS - Hackathon Project",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx live-server --port=3000",
+    "start": "npx live-server --port=3000",
+    "build": "echo 'No build required - Static HTML/CSS/JS'",
+    "deploy": "echo 'Deploy to Vercel/Netlify/GitHub Pages'"
+  },
+  "keywords": [
+    "clinic-management",
+    "healthcare",
+    "ai-diagnosis",
+    "saas",
+    "hackathon",
+    "medical",
+    "telemedicine",
+    "supabase"
+  ],
+  "author": "Hackathon Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/ai-clinic-saas"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - MediAI Pro</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-body">
+    <!-- Mobile Menu Toggle -->
+    <button class="menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>MediAI Pro</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Admin User</div>
+                        <div class="user-role">Administrator</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <div class="menu-item active" onclick="showSection('overview')">
+                    <i class="fas fa-th-large"></i>
+                    <span>Overview</span>
+                </div>
+                <div class="menu-item" onclick="showSection('doctors')">
+                    <i class="fas fa-user-md"></i>
+                    <span>Doctors</span>
+                </div>
+                <div class="menu-item" onclick="showSection('patients')">
+                    <i class="fas fa-procedures"></i>
+                    <span>Patients</span>
+                </div>
+                <div class="menu-item" onclick="showSection('appointments')">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Appointments</span>
+                    <span class="badge" id="pendingAppointments">5</span>
+                </div>
+                <div class="menu-item" onclick="showSection('staff')">
+                    <i class="fas fa-users"></i>
+                    <span>Staff</span>
+                </div>
+                <div class="menu-item" onclick="showSection('analytics')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </div>
+                <div class="menu-item" onclick="showSection('subscriptions')">
+                    <i class="fas fa-crown"></i>
+                    <span>Subscriptions</span>
+                </div>
+                <div class="menu-item" onclick="showSection('settings')">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h1 id="pageTitle">Admin Overview</h1>
+                    <p id="currentDate">Loading date...</p>
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationCount">3</span>
+                    </button>
+                    <div class="date-display" id="timeDisplay">--:--</div>
+                </div>
+            </div>
+            
+            <!-- Overview Section -->
+            <div id="overviewSection" class="dashboard-section">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-procedures"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total Patients</div>
+                            <div class="stat-value" id="totalPatients">1,234</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>12% from last month</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total Doctors</div>
+                            <div class="stat-value" id="totalDoctors">28</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>3 new this month</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Appointments Today</div>
+                            <div class="stat-value" id="todayAppointments">45</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>8 pending</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Revenue (Monthly)</div>
+                            <div class="stat-value" id="monthlyRevenue">$45.2K</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>18% increase</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Recent Appointments -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Appointments</h3>
+                            <button class="btn btn-primary btn-sm" onclick="showSection('appointments')">View All</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Patient</th>
+                                            <th>Doctor</th>
+                                            <th>Time</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentAppointmentsTable">
+                                        <tr>
+                                            <td>Michael Brown</td>
+                                            <td>Dr. Sarah Johnson</td>
+                                            <td>09:00 AM</td>
+                                            <td><span class="status-badge success">Confirmed</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Lisa Wilson</td>
+                                            <td>Dr. Sarah Johnson</td>
+                                            <td>10:00 AM</td>
+                                            <td><span class="status-badge warning">Pending</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>David Lee</td>
+                                            <td>Dr. Sarah Johnson</td>
+                                            <td>11:00 AM</td>
+                                            <td><span class="status-badge info">Scheduled</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Anna Martinez</td>
+                                            <td>Dr. Sarah Johnson</td>
+                                            <td>02:00 PM</td>
+                                            <td><span class="status-badge pending">Waiting</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Activity Timeline -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Activity</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-time">5 minutes ago</div>
+                                        <div class="timeline-title">New Patient Registered</div>
+                                        <div class="timeline-description">John Smith was registered by receptionist</div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-time">15 minutes ago</div>
+                                        <div class="timeline-title">Appointment Completed</div>
+                                        <div class="timeline-description">Dr. Sarah completed consultation with Michael Brown</div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-time">1 hour ago</div>
+                                        <div class="timeline-title">Prescription Generated</div>
+                                        <div class="timeline-description">New prescription created for Lisa Wilson</div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-time">2 hours ago</div>
+                                        <div class="timeline-title">Payment Received</div>
+                                        <div class="timeline-description">Invoice #001 paid by David Lee - $50.00</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Top Doctors -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Top Performing Doctors</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Doctor</th>
+                                            <th>Patients</th>
+                                            <th>Rating</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-center gap-1">
+                                                    <div class="user-avatar" style="width: 35px; height: 35px; font-size: 0.9rem;">SJ</div>
+                                                    <span>Dr. Sarah Johnson</span>
+                                                </div>
+                                            </td>
+                                            <td>156</td>
+                                            <td>⭐ 4.9</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-center gap-1">
+                                                    <div class="user-avatar" style="width: 35px; height: 35px; font-size: 0.9rem;">MK</div>
+                                                    <span>Dr. Michael Kim</span>
+                                                </div>
+                                            </td>
+                                            <td>142</td>
+                                            <td>⭐ 4.8</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-center gap-1">
+                                                    <div class="user-avatar" style="width: 35px; height: 35px; font-size: 0.9rem;">EP</div>
+                                                    <span>Dr. Emily Parker</span>
+                                                </div>
+                                            </td>
+                                            <td>128</td>
+                                            <td>⭐ 4.8</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Analytics Chart Placeholder -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Patient Trends (Weekly)</h3>
+                        </div>
+                        <div class="card-body">
+                            <div style="height: 200px; display: flex; align-items: flex-end; justify-content: space-around; padding: 1rem;">
+                                <div style="text-align: center;">
+                                    <div style="width: 40px; height: 80px; background: var(--primary-color); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Mon</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="width: 40px; height: 120px; background: var(--primary-color); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Tue</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="width: 40px; height: 95px; background: var(--primary-color); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Wed</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="width: 40px; height: 140px; background: var(--primary-color); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Thu</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="width: 40px; height: 110px; background: var(--primary-color); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Fri</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="width: 40px; height: 60px; background: var(--primary-color); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Sat</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="width: 40px; height: 40px; background: var(--primary-color); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Sun</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Doctors Section -->
+            <div id="doctorsSection" class="dashboard-section d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Manage Doctors</h3>
+                        <button class="btn btn-primary" onclick="openModal('addDoctorModal')">
+                            <i class="fas fa-plus"></i> Add Doctor
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Specialization</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Patients</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="doctorsTable">
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-center gap-1">
+                                                <div class="user-avatar" style="width: 35px; height: 35px; font-size: 0.9rem;">SJ</div>
+                                                <span>Dr. Sarah Johnson</span>
+                                            </div>
+                                        </td>
+                                        <td>Cardiology</td>
+                                        <td>sarah.j@mediaipro.com</td>
+                                        <td>+1234567890</td>
+                                        <td>156</td>
+                                        <td><span class="status-badge success">Active</span></td>
+                                        <td>
+                                            <button class="action-btn" title="Edit"><i class="fas fa-edit"></i></button>
+                                            <button class="action-btn delete" title="Delete"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-center gap-1">
+                                                <div class="user-avatar" style="width: 35px; height: 35px; font-size: 0.9rem;">MK</div>
+                                                <span>Dr. Michael Kim</span>
+                                            </div>
+                                        </td>
+                                        <td>Neurology</td>
+                                        <td>michael.k@mediaipro.com</td>
+                                        <td>+1234567891</td>
+                                        <td>142</td>
+                                        <td><span class="status-badge success">Active</span></td>
+                                        <td>
+                                            <button class="action-btn" title="Edit"><i class="fas fa-edit"></i></button>
+                                            <button class="action-btn delete" title="Delete"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Patients Section -->
+            <div id="patientsSection" class="dashboard-section d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">All Patients</h3>
+                        <button class="btn btn-primary" onclick="openModal('addPatientModal')">
+                            <i class="fas fa-plus"></i> Add Patient
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Gender</th>
+                                        <th>Contact</th>
+                                        <th>Blood Group</th>
+                                        <th>Last Visit</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patientsTable">
+                                    <tr>
+                                        <td>Michael Brown</td>
+                                        <td>45</td>
+                                        <td>Male</td>
+                                        <td>+1111111111</td>
+                                        <td><span class="status-badge danger">A+</span></td>
+                                        <td>Today</td>
+                                        <td>
+                                            <button class="action-btn" title="View"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn" title="Edit"><i class="fas fa-edit"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Lisa Wilson</td>
+                                        <td>32</td>
+                                        <td>Female</td>
+                                        <td>+2222222222</td>
+                                        <td><span class="status-badge success">O+</span></td>
+                                        <td>Today</td>
+                                        <td>
+                                            <button class="action-btn" title="View"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn" title="Edit"><i class="fas fa-edit"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>David Lee</td>
+                                        <td>58</td>
+                                        <td>Male</td>
+                                        <td>+3333333333</td>
+                                        <td><span class="status-badge info">B+</span></td>
+                                        <td>Tomorrow</td>
+                                        <td>
+                                            <button class="action-btn" title="View"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn" title="Edit"><i class="fas fa-edit"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Appointments Section -->
+            <div id="appointmentsSection" class="dashboard-section d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">All Appointments</h3>
+                        <button class="btn btn-primary" onclick="openModal('addAppointmentModal')">
+                            <i class="fas fa-plus"></i> New Appointment
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allAppointmentsTable">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Analytics Section -->
+            <div id="analyticsSection" class="dashboard-section d-none">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total Appointments</div>
+                            <div class="stat-value">1,842</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>22% from last month</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-file-prescription"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Prescriptions</div>
+                            <div class="stat-value">892</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>15% increase</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">AI Diagnoses</div>
+                            <div class="stat-value">456</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>AI assisted</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Avg. Rating</div>
+                            <div class="stat-value">4.8</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>Excellent</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Monthly Revenue</h3>
+                        </div>
+                        <div class="card-body">
+                            <div style="height: 250px; display: flex; align-items: flex-end; justify-content: space-around; padding: 1rem;">
+                                <!-- Bar chart visualization -->
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="width: 50px; height: 120px; background: linear-gradient(180deg, var(--primary-color), var(--primary-dark)); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Jan</div>
+                                    <div style="font-size: 0.7rem; color: var(--gray-500);">$38K</div>
+                                </div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="width: 50px; height: 140px; background: linear-gradient(180deg, var(--primary-color), var(--primary-dark)); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Feb</div>
+                                    <div style="font-size: 0.7rem; color: var(--gray-500);">$42K</div>
+                                </div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="width: 50px; height: 160px; background: linear-gradient(180deg, var(--primary-color), var(--primary-dark)); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Mar</div>
+                                    <div style="font-size: 0.7rem; color: var(--gray-500);">$45K</div>
+                                </div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="width: 50px; height: 180px; background: linear-gradient(180deg, var(--primary-color), var(--primary-dark)); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Apr</div>
+                                    <div style="font-size: 0.7rem; color: var(--gray-500);">$48K</div>
+                                </div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="width: 50px; height: 200px; background: linear-gradient(180deg, var(--primary-color), var(--primary-dark)); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">May</div>
+                                    <div style="font-size: 0.7rem; color: var(--gray-500);">$52K</div>
+                                </div>
+                                <div style="text-align: center; flex: 1;">
+                                    <div style="width: 50px; height: 220px; background: linear-gradient(180deg, var(--primary-color), var(--primary-dark)); border-radius: 4px 4px 0 0; margin: 0 auto;"></div>
+                                    <div style="font-size: 0.75rem; margin-top: 0.5rem; color: var(--gray-600);">Jun</div>
+                                    <div style="font-size: 0.7rem; color: var(--gray-500);">$58K</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Most Common Diagnoses</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-dot" style="background: var(--danger-color);"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-title">Viral Fever</div>
+                                        <div class="timeline-description">234 cases this month (18%)</div>
+                                        <div style="width: 100%; background: var(--gray-200); height: 8px; border-radius: 4px; margin-top: 0.5rem;">
+                                            <div style="width: 70%; background: var(--danger-color); height: 100%; border-radius: 4px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-dot" style="background: var(--warning-color);"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-title">Hypertension</div>
+                                        <div class="timeline-description">189 cases this month (15%)</div>
+                                        <div style="width: 100%; background: var(--gray-200); height: 8px; border-radius: 4px; margin-top: 0.5rem;">
+                                            <div style="width: 60%; background: var(--warning-color); height: 100%; border-radius: 4px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-dot" style="background: var(--info-color);"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-title">Diabetes Type 2</div>
+                                        <div class="timeline-description">156 cases this month (12%)</div>
+                                        <div style="width: 100%; background: var(--gray-200); height: 8px; border-radius: 4px; margin-top: 0.5rem;">
+                                            <div style="width: 50%; background: var(--info-color); height: 100%; border-radius: 4px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-dot" style="background: var(--success-color);"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-title">Migraine</div>
+                                        <div class="timeline-description">128 cases this month (10%)</div>
+                                        <div style="width: 100%; background: var(--gray-200); height: 8px; border-radius: 4px; margin-top: 0.5rem;">
+                                            <div style="width: 40%; background: var(--success-color); height: 100%; border-radius: 4px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </main>
+    </div>
+    
+    <!-- Add Doctor Modal -->
+    <div id="addDoctorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Doctor</h3>
+                <button class="modal-close" onclick="closeModal('addDoctorModal')">&times;</button>
+            </div>
+            <form id="addDoctorForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" placeholder="Dr. John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" placeholder="doctor@clinic.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Specialization</label>
+                        <select class="form-select" required>
+                            <option value="">Select Specialization</option>
+                            <option value="cardiology">Cardiology</option>
+                            <option value="neurology">Neurology</option>
+                            <option value="pediatrics">Pediatrics</option>
+                            <option value="orthopedics">Orthopedics</option>
+                            <option value="dermatology">Dermatology</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-input" placeholder="+1234567890" required>
+                    </div>
+                </div>
+                <div class="form-group mt-2">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" placeholder="Create password" required>
+                </div>
+                <div class="btn-group mt-2">
+                    <button type="submit" class="btn btn-primary">Add Doctor</button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal('addDoctorModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="../js/supabase.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>
