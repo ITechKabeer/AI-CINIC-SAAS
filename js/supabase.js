@@ -1,139 +1,236 @@
 // ========================================
-// Supabase Configuration
+// Supabase Official Client (RLS Ready)
 // ========================================
 
-// IMPORTANT: Replace these with your actual Supabase credentials
-// Get them from: https://app.supabase.com/project/_/settings/api
+// import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
 
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+// // 🔐 Apni values yahan daalo
+// const SUPABASE_URL = 'https://iglhxymvqvvqlmyvoafr.supabase.co'
+// const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlnbGh4eW12cXZ2cWxteXZvYWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyNDIxNTUsImV4cCI6MjA4NzgxODE1NX0.I86pwAYq9uce-xPSTAJW2tJTDMKJ8C3Z46RbLk2nEjg'
 
-// Supabase Client (using vanilla JS fetch for simplicity)
+// // ✅ Create client
+// const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+// // Make global (so other JS files can use it)
+// window.supabase = supabase
+
+// console.log("✅ Supabase Official Client Initialized")
+
+// export default supabase;
+// class SupabaseClient {
+//     constructor(url, anonKey) {
+//         this.url = url;
+//         this.anonKey = anonKey;
+//         this.accessToken = localStorage.getItem('sb_access_token') || null;
+//     }
+
+//     // Set session after login
+//     setSession(session) {
+//         this.accessToken = session.access_token;
+//         localStorage.setItem('sb_access_token', session.access_token);
+//     }
+
+//     logoutSession() {
+//         this.accessToken = null;
+//         localStorage.removeItem('sb_access_token');
+//     }
+
+//     getHeaders() {
+//         return {
+//             'apikey': this.anonKey,
+//             'Authorization': this.accessToken
+//                 ? `Bearer ${this.accessToken}`
+//                 : `Bearer ${this.anonKey}`,
+//             'Content-Type': 'application/json'
+//         };
+//     }
+
+//     async fetch(endpoint, options = {}) {
+//         const response = await fetch(`${this.url}${endpoint}`, {
+//             ...options,
+//             headers: {
+//                 ...this.getHeaders(),
+//                 ...options.headers
+//             }
+//         });
+
+//         if (!response.ok) {
+//             const error = await response.json();
+//             throw new Error(error.error_description || error.message);
+//         }
+
+//         return response.json();
+//     }
+
+//     // ================= AUTH =================
+
+//     async signUp(email, password, role, name) {
+//     const response = await fetch(`${this.url}/auth/v1/signup`, {
+//         method: 'POST',
+//         headers: {
+//             'apikey': this.anonKey,
+//             'Content-Type': 'application/json'
+//         },
+//         body: JSON.stringify({
+//             email: email,
+//             password: password,
+//             options: {
+//                 data: {
+//                     role: role,
+//                     name: name
+//                 }
+//             }
+//         })
+//     });
+
+//     const result = await response.json();
+
+//     if (!response.ok) {
+//         throw new Error(result.error_description || result.error || "Signup failed");
+//     }
+
+//     return result;
+// }
+
+//     async signIn(email, password) {
+//         const result = await this.fetch('/auth/v1/token?grant_type=password', {
+//             method: 'POST',
+//             body: JSON.stringify({ email, password })
+//         });
+
+//         this.setSession(result);
+//         return result;
+//     }
+
+//     async signOut() {
+//         await this.fetch('/auth/v1/logout', { method: 'POST' });
+//         this.logoutSession();
+//     }
+
+//     async getUser() {
+//         return await this.fetch('/auth/v1/user');
+//     }
+
+//     // ================= DATABASE =================
+
+//     from(table) {
+//         return {
+//             select: async (columns = '*') => {
+//                 return await this.fetch(
+//                     `/rest/v1/${table}?select=${columns}`
+//                 );
+//             },
+
+//             insert: async (data) => {
+//                 return await this.fetch(`/rest/v1/${table}`, {
+//                     method: 'POST',
+//                     body: JSON.stringify(data)
+//                 });
+//             },
+
+//             update: async (data, match) => {
+//                 const query = Object.keys(match)
+//                     .map(key => `${key}=eq.${match[key]}`)
+//                     .join('&');
+
+//                 return await this.fetch(
+//                     `/rest/v1/${table}?${query}`,
+//                     {
+//                         method: 'PATCH',
+//                         body: JSON.stringify(data)
+//                     }
+//                 );
+//             },
+
+//             delete: async (match) => {
+//                 const query = Object.keys(match)
+//                     .map(key => `${key}=eq.${match[key]}`)
+//                     .join('&');
+
+//                 return await this.fetch(
+//                     `/rest/v1/${table}?${query}`,
+//                     { method: 'DELETE' }
+//                 );
+//             }
+//         };
+//     }
+// }
+
+// // Initialize
+// const supabase = new SupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// window.supabase = supabase;
+
+// console.log("✅ RLS Ready Supabase Client Loaded");
+
+
+// ========================================
+// Supabase Hybrid Client (Official + Custom Wrapper)
+// ========================================
+
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+// 🔐 Apni credentials
+const SUPABASE_URL = 'https://iglhxymvqvvqlmyvoafr.supabase.co'
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlnbGh4eW12cXZ2cWxteXZvYWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyNDIxNTUsImV4cCI6MjA4NzgxODE1NX0.I86pwAYq9uce-xPSTAJW2tJTDMKJ8C3Z46RbLk2nEjg'
+
+// Official client
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
 class SupabaseClient {
-    constructor(url, anonKey) {
-        this.url = url;
-        this.anonKey = anonKey;
-        this.headers = {
-            'apikey': anonKey,
-            'Authorization': `Bearer ${anonKey}`,
-            'Content-Type': 'application/json'
-        };
-    }
 
-    // Generic fetch helper
-    async fetch(endpoint, options = {}) {
-        const response = await fetch(`${this.url}${endpoint}`, {
-            ...options,
-            headers: {
-                ...this.headers,
-                ...options.headers
+    // ================= AUTH =================
+
+    async signUp(email, password, role, name) {
+        const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+                data: {
+                    name,
+                    role
+                }
             }
-        });
-        
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Request failed');
-        }
-        
-        return response.json();
-    }
+        })
 
-    // Authentication
-    async signUp(email, password, metadata = {}) {
-        return await this.fetch('/auth/v1/signup', {
-            method: 'POST',
-            body: JSON.stringify({
-                email,
-                password,
-                data: metadata
-            })
-        });
+        if (error) throw error
+        return data
     }
 
     async signIn(email, password) {
-        return await this.fetch('/auth/v1/token?grant_type=password', {
-            method: 'POST',
-            body: JSON.stringify({ email, password })
-        });
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+        })
+
+        if (error) throw error
+        return data
     }
 
     async signOut() {
-        return await this.fetch('/auth/v1/logout', {
-            method: 'POST'
-        });
+        const { error } = await supabaseClient.auth.signOut()
+        if (error) throw error
     }
 
     async getUser() {
-        return await this.fetch('/auth/v1/user');
+        const { data, error } = await supabaseClient.auth.getUser()
+        if (error) throw error
+        return data
     }
 
-    // Database Operations
-    async from(table) {
-        return {
-            select: async (columns = '*') => {
-                const data = await this.fetch(`/rest/v1/${table}?select=${columns}`);
-                return { data, error: null };
-            },
-            insert: async (data) => {
-                const result = await this.fetch(`/rest/v1/${table}`, {
-                    method: 'POST',
-                    body: JSON.stringify(data)
-                });
-                return { data: result, error: null };
-            },
-            update: async (data) => {
-                const result = await this.fetch(`/rest/v1/${table}`, {
-                    method: 'PATCH',
-                    body: JSON.stringify(data)
-                });
-                return { data: result, error: null };
-            },
-            delete: async () => {
-                const result = await this.fetch(`/rest/v1/${table}`, {
-                    method: 'DELETE'
-                });
-                return { data: result, error: null };
-            },
-            eq: async (column, value) => {
-                const data = await this.fetch(`/rest/v1/${table}?${column}=eq.${value}`);
-                return { data, error: null };
-            }
-        };
-    }
+    // ================= DATABASE =================
 
-    // Storage
-    async uploadFile(bucket, path, file) {
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        const response = await fetch(`${this.url}/storage/v1/object/${bucket}/${path}`, {
-            method: 'POST',
-            headers: {
-                'apikey': this.anonKey,
-                'Authorization': `Bearer ${this.anonKey}`
-            },
-            body: formData
-        });
-        
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Upload failed');
-        }
-        
-        return response.json();
-    }
-
-    async getFileUrl(bucket, path) {
-        return `${this.url}/storage/v1/object/public/${bucket}/${path}`;
+    from(table) {
+        return supabaseClient.from(table)
     }
 }
 
-// Initialize Supabase Client
-const supabase = new SupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Initialize ONE instance
+const supabase = new SupabaseClient()
 
-// Export for use in other files
-window.supabase = supabase;
-window.SUPABASE_URL = SUPABASE_URL;
-window.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
+// Make global
+// window.supabase = supabase
 
-console.log('✅ Supabase Client Initialized');
+console.log("✅ Hybrid Supabase Client Ready (RLS Compatible)")
+
+export default supabase

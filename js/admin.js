@@ -1,5 +1,5 @@
 // ========================================
-// Admin Dashboard JavaScript
+// Admin Dashboard JavaScrpt
 // ========================================
 
 // Load admin dashboard data

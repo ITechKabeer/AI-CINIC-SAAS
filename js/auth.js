@@ -50,12 +50,13 @@ if (loginForm) {
                 
             } else {
                 // Real Supabase login
-                const { data, error } = await supabase.signIn(email, password);
+                const result = await supabase.signIn(email, password);
+
                 
                 if (error) throw error;
                 
                 // Get user metadata
-                const userData = data.user;
+                const userData = result.user;
                 const user = {
                     id: userData.id,
                     email: userData.email,
@@ -75,7 +76,7 @@ if (loginForm) {
             }
             
         } catch (error) {
-            console.error('Login error:', error);
+            console.error('Login error:', 'error');
             showToast(error.message || 'Login failed. Please try again.', 'error');
         } finally {
             loginBtn.classList.remove('loading');
@@ -113,7 +114,6 @@ if (signupForm) {
         try {
             // Check if Supabase is configured
             if (window.SUPABASE_URL === 'YOUR_SUPABASE_URL') {
-                // Demo mode - simulate signup
                 await new Promise(resolve => setTimeout(resolve, 1500));
                 
                 const user = {
@@ -135,14 +135,16 @@ if (signupForm) {
                 
             } else {
                 // Real Supabase signup
-                const { data, error } = await supabase.signUp(email, password, {
-                    name: name,
-                    role: role
-                });
+                const result = await supabase.signUp(
+                email,
+                password,
+                role,
+                name
+            );
                 
-                if (error) throw error;
+                if (!result) throw error;
                 
-                showToast('Account created! Please check your email to verify.', 'success');
+                showToast('Account created!', 'success');
                 
                 setTimeout(() => {
                     window.location.href = 'login.html';
@@ -195,7 +197,8 @@ function checkAuth() {
 }
 
 // Logout function
-function logout() {
+async function logout() {
+    await supabase.signOut();
     localStorage.removeItem('user');
     localStorage.removeItem('isAuthenticated');
     window.location.href = 'login.html';
